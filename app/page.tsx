@@ -636,8 +636,9 @@ export default function Home() {
 
               {/* Access Token Results Presentation */}
               {tokenResponse && (
-                <div className="mt-6 p-4 rounded-xl bg-zinc-900/60 border border-emerald-500/20 animate-fade-in space-y-4">
-                  <div className="flex justify-between items-center">
+                <div className="mt-6 rounded-xl bg-zinc-900/60 border border-emerald-500/20 animate-fade-in overflow-hidden">
+                  {/* Header */}
+                  <div className="flex justify-between items-center px-4 py-3 border-b border-zinc-800/70">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
                       <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Exchange Successful</span>
@@ -653,31 +654,129 @@ export default function Home() {
                     </button>
                   </div>
 
-                  {tokenResponse.access_token && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs text-zinc-400">Access Token</div>
-                      <div className="flex items-center justify-between gap-3 bg-zinc-950 px-3.5 py-2.5 rounded-lg border border-zinc-800 font-mono text-sm text-emerald-400 break-all select-all">
-                        <span>{tokenResponse.access_token}</span>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(tokenResponse.access_token);
-                            alert("Access token copied!");
-                          }}
-                          className="text-zinc-500 hover:text-zinc-300 transition-colors flex-shrink-0 cursor-pointer"
-                        >
-                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                          </svg>
-                        </button>
+                  <div className="p-4 space-y-4">
+                    {/* Store Info Cards */}
+                    {tokenResponse.store_info && (
+                      <div>
+                        <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Store Details</div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {tokenResponse.store_info.name && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Store Name</div>
+                              <div className="text-xs font-semibold text-white truncate">{tokenResponse.store_info.name}</div>
+                            </div>
+                          )}
+                          {tokenResponse.store_info.email && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Email</div>
+                              <div className="text-xs font-semibold text-white truncate">{tokenResponse.store_info.email}</div>
+                            </div>
+                          )}
+                          {tokenResponse.store_info.owner_name && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Owner</div>
+                              <div className="text-xs font-semibold text-white truncate">{tokenResponse.store_info.owner_name}</div>
+                            </div>
+                          )}
+                          {tokenResponse.store_info.plan_name && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Shopify Plan</div>
+                              <div className="text-xs font-semibold text-emerald-400 capitalize">{tokenResponse.store_info.plan_name}</div>
+                            </div>
+                          )}
+                          {(tokenResponse.store_info.city || tokenResponse.store_info.country_name) && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Location</div>
+                              <div className="text-xs font-semibold text-white truncate">
+                                {[tokenResponse.store_info.city, tokenResponse.store_info.province, tokenResponse.store_info.country_name].filter(Boolean).join(", ")}
+                              </div>
+                            </div>
+                          )}
+                          {tokenResponse.store_info.timezone && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Timezone</div>
+                              <div className="text-xs font-semibold text-white truncate">{tokenResponse.store_info.timezone}</div>
+                            </div>
+                          )}
+                          {tokenResponse.store_info.currency && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Currency</div>
+                              <div className="text-xs font-semibold text-white">{tokenResponse.store_info.currency}</div>
+                            </div>
+                          )}
+                          {tokenResponse.store_info.domain && (
+                            <div className="bg-zinc-950 rounded-lg border border-zinc-800 p-2.5">
+                              <div className="text-[10px] text-zinc-500 mb-0.5">Domain</div>
+                              <div className="text-xs font-semibold text-white truncate">{tokenResponse.store_info.domain}</div>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  <div className="space-y-1.5">
-                    <div className="text-xs text-zinc-400">Full JSON Response</div>
-                    <pre className="text-xs font-mono bg-zinc-950 p-3 rounded-lg border border-zinc-800 text-zinc-400 overflow-x-auto max-h-48 scrollbar-thin">
-                      {JSON.stringify(tokenResponse, null, 2)}
-                    </pre>
+                    {/* Expiry Info */}
+                    {tokenResponse.expiry_info && (
+                      <div>
+                        <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Token Expiry</div>
+                        <div className="flex items-center gap-2 bg-zinc-950 rounded-lg border border-zinc-800 px-3 py-2.5">
+                          <svg className="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
+                          {tokenResponse.expiry_info.expires_at_readable ? (
+                            <div>
+                              <span className="text-xs text-amber-400 font-semibold">Expires: </span>
+                              <span className="text-xs text-white">{tokenResponse.expiry_info.expires_at_readable}</span>
+                              <span className="text-[10px] text-zinc-500 ml-2">({tokenResponse.expiry_info.expires_in_seconds}s)</span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-emerald-400 font-semibold">{tokenResponse.expiry_info.expires_in_seconds}</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Access Token */}
+                    {tokenResponse.access_token && (
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Access Token</div>
+                        <div className="flex items-center justify-between gap-3 bg-zinc-950 px-3.5 py-2.5 rounded-lg border border-zinc-800 font-mono text-sm text-emerald-400 break-all select-all">
+                          <span>{tokenResponse.access_token}</span>
+                          <button
+                            onClick={() => {
+                              navigator.clipboard.writeText(tokenResponse.access_token);
+                              alert("Access token copied!");
+                            }}
+                            className="text-zinc-500 hover:text-zinc-300 transition-colors flex-shrink-0 cursor-pointer"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Scopes */}
+                    {tokenResponse.scope && (
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Granted Scopes</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {tokenResponse.scope.split(",").map((s: string) => (
+                            <span key={s.trim()} className="px-2 py-0.5 rounded-md bg-violet-950/50 border border-violet-800/40 text-violet-300 text-[11px] font-mono">
+                              {s.trim()}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Full JSON */}
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Full JSON Response</div>
+                      <pre className="text-xs font-mono bg-zinc-950 p-3 rounded-lg border border-zinc-800 text-zinc-400 overflow-x-auto max-h-48 scrollbar-thin">
+                        {JSON.stringify(tokenResponse, null, 2)}
+                      </pre>
+                    </div>
                   </div>
                 </div>
               )}
